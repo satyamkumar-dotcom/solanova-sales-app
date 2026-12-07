@@ -6,7 +6,7 @@
   const configured = !!(C.SUPABASE_URL && !/YOUR-PROJECT/.test(C.SUPABASE_URL) && C.SUPABASE_ANON_KEY && !/YOUR-ANON/.test(C.SUPABASE_ANON_KEY));
   let sb = null;
   if (configured && window.supabase) {
-    sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock: async (name, acquireTimeout, fn) => await fn() } });
   }
 
   const $ = (s, r = document) => r.querySelector(s);
