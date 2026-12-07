@@ -1,0 +1,30 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Solanova check</title>
+<style>body{font:15px/1.5 sans-serif;padding:16px;max-width:760px;margin:auto}pre{background:#f3f4f8;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all}button{padding:10px 14px;margin:4px 4px 4px 0;font-size:15px}.ok{color:#0a7a2f}.bad{color:#b00020}</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script></head><body>
+<h2>Solanova connection check</h2>
+<button onclick="run()">Check chalao</button>
+<button onclick="clean()">Cache + service worker saaf karo</button>
+<div id="o"></div>
+<script>
+const o=document.getElementById('o');
+function line(t,ok){const d=document.createElement('pre');d.className=ok===true?'ok':ok===false?'bad':'';d.textContent=t;o.appendChild(d)}
+async function tm(url,opt){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(url,Object.assign({signal:ac.signal},opt));const b=(await r.text()).slice(0,200);return {ok:true,s:r.status,b}}catch(e){return {ok:false,e:String(e)}}finally{clearTimeout(t)}}
+async function run(){
+  o.innerHTML='';const C=window.SN_CONFIG||{};
+  line('1) Site: '+location.origin);
+  line('2) config.js URL: '+C.SUPABASE_URL+'\n   key shuru: '+String(C.SUPABASE_ANON_KEY||'').slice(0,18)+'...',!!C.SUPABASE_URL&&C.SUPABASE_URL.endsWith('/sb'));
+  line('3) supabase library load: '+(window.supabase?'haan':'NAHI (cdn.jsdelivr.net block?)'),!!window.supabase);
+  const H={headers:{apikey:C.SUPABASE_ANON_KEY}};
+  let r=await tm(C.SUPABASE_URL+'/auth/v1/health',H);
+  line('4) Proxy (/sb) health: '+(r.ok?r.s+' '+r.b:'FAIL '+r.e),r.ok&&r.s==200);
+  r=await tm('https://fmxfknezamaqamylgmcb.supabase.co/auth/v1/health',H);
+  line('5) Seedha supabase.co health: '+(r.ok?r.s+' '+r.b:'FAIL '+r.e+'  (yahan fail = ISP block)'),r.ok&&r.s==200);
+  const regs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];
+  const ks=window.caches?await caches.keys():[];
+  line('6) Service workers: '+regs.length+' | caches: '+ks.join(', '));
+  try{const sbc=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);const t=setTimeout(()=>line('7) getSession 12s me nahi aaya',false),12000);const s=await sbc.auth.getSession();clearTimeout(t);line('7) getSession theek: '+(s.data.session?'login saved hai':'koi session nahi'),!s.error)}catch(e){line('7) getSession error: '+e,false)}
+}
+async function clean(){const regs=await navigator.serviceWorker.getRegistrations();for(const g of regs)await g.unregister();for(const k of await caches.keys())await caches.delete(k);try{localStorage.clear()}catch(e){}line('Saaf ho gaya. Ab page reload karke "Check chalao" dabayein.',true)}
+run();
+</script></body></html>
