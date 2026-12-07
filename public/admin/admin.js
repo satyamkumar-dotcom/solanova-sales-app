@@ -28,10 +28,13 @@ function authScreen(msg = '', info = '') {
 }
 async function doLogin() {
   const em = $('#a_em').value.trim(), pw = $('#a_pw').value; if (!em || !pw) return authScreen('Email aur password daalein');
-  $('#a_go').disabled = true;
-  const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
-  if (error) return authScreen(error.message);
-  await enter(data.user);
+  $('#a_go').disabled = true; $('#a_go').textContent = 'Login ho raha hai…';
+  try {
+    const to = new Promise((_, rej) => setTimeout(() => rej(new Error('Server se jawab nahi aaya (15s). Internet ya config.js ka Supabase URL check karein.')), 15000));
+    const { data, error } = await Promise.race([sb.auth.signInWithPassword({ email: em, password: pw }), to]);
+    if (error) return authScreen(error.message);
+    await Promise.race([enter(data.user), to]);
+  } catch (e) { authScreen('Error: ' + (e.message || e)); }
 }
 async function enter(user) {
   const r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
