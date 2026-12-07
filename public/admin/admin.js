@@ -28,14 +28,19 @@ function authScreen(msg = '', info = '') {
 }
 async function doLogin() {
   const em = $('#a_em').value.trim(), pw = $('#a_pw').value; if (!em || !pw) return authScreen('Email aur password daalein');
-  $('#a_go').disabled = true;
-  const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
-  if (error) return authScreen(error.message);
-  await enter(data.user);
+  const b = $('#a_go'); b.disabled = true; b.textContent = 'Login ho raha hai…';
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+    if (error) return authScreen(error.message);
+    await enter(data.user);
+  } catch (e) { authScreen('Login error: ' + (e.message || e)); }
 }
 async function enter(user) {
+  const info = $('#auth') && $('#auth').querySelector('#a_go'); if (info) info.textContent = 'Profile check ho rahi hai…';
   const r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-  if (!r.data || r.data.role != 'admin' || !r.data.active) { await sb.auth.signOut(); return authScreen('Ye account admin nahi hai.'); }
+  if (r.error) return authScreen('Profile load error: ' + r.error.message + (r.error.code ? ' (' + r.error.code + ')' : ''));
+  if (!r.data) { await sb.auth.signOut(); return authScreen('Is login ki profiles table me row nahi mili. Supabase > Table Editor > profiles me check karein.'); }
+  if (r.data.role != 'admin' || !r.data.active) { await sb.auth.signOut(); return authScreen('Ye account admin nahi hai (role=' + r.data.role + ', active=' + r.data.active + ')'); }
   ME = r.data; $('#auth').hidden = true; $('#app').hidden = false;
   $('#pg').innerHTML = '<p class="mut">Data load ho raha hai…</p>'; nav();
   await refresh(true);
@@ -194,5 +199,5 @@ function expPay() { dl('payments', ['Date', 'Customer', 'Amount', 'Mode', 'Note'
 (async function () {
   if (!configured) return authScreen();
   let s = null; try { const r = await sb.auth.getSession(); s = r.data.session; } catch (e) { }
-  if (s) await enter(s.user); else authScreen();
+  if (s) { try { await enter(s.user); } catch (e) { authScreen('Error: ' + (e.message || e)); } } else authScreen();
 })();
