@@ -1,2 +1,2 @@
-window.SB_URL='https://YOUR-PROJECT.supabase.co';
-window.SB_KEY='YOUR-ANON-PUBLIC-KEY';
+window.SB_URL='https://jpvcbragwuijfvfbhxtf.supabase.co';
+window.SB_KEY='sb_publishable__FfVBbjxiUcev5RH_RikzA_1DKH4SMO';
