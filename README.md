@@ -55,3 +55,9 @@ Rep app link par account banata hai, phir **Admin > Reps** me aap **Approve** da
 - Quote number format: `SN-YYMMDD-<rep initials><number>`.
 - Naya version upload karne par app agli baar kholne par update ho jata hai (service worker network-first hai). Agar kabhi purana dikhe to ek baar refresh karein.
 - Password bhoolne par login screen par "Password bhool gaye?" se email link aata hai.
+
+## India me Supabase block (Cloudflare Pages proxy)
+
+- `public/_worker.js` me `SUPABASE_HOST` apne project ka host daalein (jaise `abcd1234.supabase.co`).
+- `public/config.js` me sirf anon key daalein. URL apne aap `domain.com/sb` ban jata hai.
+- Pura `public/` folder (`_worker.js` ke saath) Cloudflare Pages par dobara deploy karein.

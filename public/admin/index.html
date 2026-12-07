@@ -57,13 +57,14 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 </style>
 </head>
 <body>
-<div id="auth"></div>
+<div id="auth"><p style="padding:24px;font:14px sans-serif;color:#6b7194">Loading…</p></div>
 <div class="shell" id="app" hidden>
   <aside id="nav"></aside>
   <main id="pg"></main>
 </div>
 <div id="modal"></div>
 <div id="ts" role="status"></div>
+<script>addEventListener('error',function(e){var t=e.target||{},m=(t.src||t.href)?'File load nahi hui: '+(t.src||t.href):(e.message||'unknown error');var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#fee;color:#900;padding:10px;font:13px sans-serif';d.textContent='App error: '+m;(document.body||document.documentElement).appendChild(d)},true)</script>
 <script src="../config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
