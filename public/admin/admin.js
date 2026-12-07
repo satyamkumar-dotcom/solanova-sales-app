@@ -196,8 +196,14 @@ function expQuotes() { dl('quotes', ['Quote no', 'Date', 'Customer', 'Phone', 'k
 function expPay() { dl('payments', ['Date', 'Customer', 'Amount', 'Mode', 'Note', 'Rep'], D.payments.slice().sort(byNew).map(p => [fd(p.pdate || p.created_at), p.name, p.amt, p.mode, p.note, rn(p.owner)])); }
 
 /* ---------- boot ---------- */
+function resetLocal() { try { Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); } catch (e) { } location.reload(); }
 (async function () {
   if (!configured) return authScreen();
+  const wd = setTimeout(() => {
+    const a = $('#auth');
+    if (a && !a.hidden && /Loading/.test(a.textContent)) a.innerHTML = '<div style="padding:24px;text-align:center"><p class="err">Abhi tak load nahi hua.</p><p class="mut">Is site ke baaki tabs band karke try karein, ya neeche ka button dabayein.</p><button class="btn or" onclick="resetLocal()">Saaf karke login screen kholo</button></div>';
+  }, 10000);
   let s = null; try { const r = await sb.auth.getSession(); s = r.data.session; } catch (e) { }
   if (s) { try { await enter(s.user); } catch (e) { authScreen('Error: ' + (e.message || e)); } } else authScreen();
+  clearTimeout(wd);
 })();
