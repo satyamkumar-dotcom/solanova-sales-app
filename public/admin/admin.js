@@ -28,19 +28,14 @@ function authScreen(msg = '', info = '') {
 }
 async function doLogin() {
   const em = $('#a_em').value.trim(), pw = $('#a_pw').value; if (!em || !pw) return authScreen('Email aur password daalein');
-  $('#a_go').disabled = true; $('#a_go').textContent = 'Login ho raha hai…';
-  try {
-    const to = new Promise((_, rej) => setTimeout(() => rej(new Error('Server se jawab nahi aaya (15s). Internet ya config.js ka Supabase URL check karein.')), 15000));
-    const { data, error } = await Promise.race([sb.auth.signInWithPassword({ email: em, password: pw }), to]);
-    if (error) return authScreen(error.message);
-    await Promise.race([enter(data.user), to]);
-  } catch (e) { authScreen('Error: ' + (e.message || e)); }
+  $('#a_go').disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+  if (error) return authScreen(error.message);
+  await enter(data.user);
 }
 async function enter(user) {
   const r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-  if (r.error) { await sb.auth.signOut(); return authScreen('Profile error: ' + r.error.message); }
-  if (!r.data) { await sb.auth.signOut(); return authScreen('Profile row nahi mila. Login: ' + user.email + ' | id: ' + user.id); }
-  if (r.data.role != 'admin' || !r.data.active) { await sb.auth.signOut(); return authScreen('Ye account admin nahi hai. Login: ' + user.email + ' | role: ' + r.data.role + ' | active: ' + r.data.active); }
+  if (!r.data || r.data.role != 'admin' || !r.data.active) { await sb.auth.signOut(); return authScreen('Ye account admin nahi hai.'); }
   ME = r.data; $('#auth').hidden = true; $('#app').hidden = false;
   $('#pg').innerHTML = '<p class="mut">Data load ho raha hai…</p>'; nav();
   await refresh(true);
