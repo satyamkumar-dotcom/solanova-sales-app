@@ -35,7 +35,9 @@ async function doLogin() {
 }
 async function enter(user) {
   const r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-  if (!r.data || r.data.role != 'admin' || !r.data.active) { await sb.auth.signOut(); return authScreen('Ye account admin nahi hai.'); }
+  if (r.error) { await sb.auth.signOut(); return authScreen('Profile error: ' + r.error.message); }
+  if (!r.data) { await sb.auth.signOut(); return authScreen('Profile row nahi mila. Login: ' + user.email + ' | id: ' + user.id); }
+  if (r.data.role != 'admin' || !r.data.active) { await sb.auth.signOut(); return authScreen('Ye account admin nahi hai. Login: ' + user.email + ' | role: ' + r.data.role + ' | active: ' + r.data.active); }
   ME = r.data; $('#auth').hidden = true; $('#app').hidden = false;
   $('#pg').innerHTML = '<p class="mut">Data load ho raha hai…</p>'; nav();
   await refresh(true);
