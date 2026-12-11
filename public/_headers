@@ -2,3 +2,7 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/status.html
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer

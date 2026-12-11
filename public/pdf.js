@@ -11,6 +11,7 @@ function pdfDoc() {
   const font = (size, bold, italic) => { x.font = `${italic ? 'italic ' : ''}${bold ? 600 : 400} ${size}px Inter, "Noto Sans Devanagari", system-ui, sans-serif`; };
   const blank = () => { x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH); x.textBaseline = 'top'; d.y = PM; };
   const flush = () => {
+    if (d.mark) { x.save(); x.translate(PW / 2, PH / 2); x.rotate(-Math.PI / 4); font(88, true); x.fillStyle = 'rgba(200,30,30,.28)'; x.textAlign = 'center'; x.fillText(d.mark, 0, 0); x.restore(); }
     font(18); x.fillStyle = MUT; x.textAlign = 'right';
     x.fillText('Page ' + (pages.length + 1), PW - PM, PH - 48);
     x.textAlign = 'left';
@@ -133,7 +134,7 @@ function pdfBytes(pages) {
 }
 
 /* ---------- Quotation ---------- */
-const SNAP_KEYS = ['co', 'tag', 'gst', 'vc', 'em', 'ph', 'ad', 'pt', 'wp', 'rate', 'sub3', 'sub2', 'sub1', 'up', 'tar', 'yld', 'esc'];
+const SNAP_KEYS = ['lr', 'ln', 'lp', 'co', 'tag', 'gst', 'vc', 'em', 'ph', 'ad', 'pt', 'wp', 'rate', 'sub3', 'sub2', 'sub1', 'up', 'tar', 'yld', 'esc'];
 
 /* Company details and rates frozen at the time of saving, so an old quotation
    never changes when the admin changes rates later. */
@@ -145,13 +146,14 @@ const quoteCfg = q => {
 
 function quoteMessage(q) {
   const c = quoteCfg(q), r = calc(q, c);
-  return `Namaste ${q.name}, Solanova solar proposal: ${q.kw} kW ${q.sys}. System cost ${inr(r.gross)}${r.sub ? ', subsidy −' + inr(r.sub) : ''}, your investment ${inr(r.net)}. Estimated saving ${inr(r.mo)} a month, payback about ${Math.round(r.pb)} months.${q.no ? ' Quote no. ' + q.no + '.' : ''} ${c.co}`;
+  return `Hello ${q.name}, Solanova solar proposal: ${q.kw} kW ${q.sys}. System cost ${inr(r.gross)}${r.sub ? ', subsidy −' + inr(r.sub) : ''}, your investment ${inr(r.net)}. Estimated saving ${inr(r.mo)} a month, payback about ${Math.round(r.pb)} months.${q.no ? ' Quote no. ' + q.no + '.' : ''} ${c.co}`;
 }
 
 const fileSafe = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-').slice(0, 40);
 
 function quoteDoc(q) {
   const c = quoteCfg(q), r = calc(q, c), d = pdfDoc(), x = d.x;
+  if (!cleared(q)) d.mark = 'NOT APPROVED';
   const date = (q.date || today()).split('-').reverse().join('-');
 
   const logo = $('.top img');
@@ -202,6 +204,8 @@ function quoteDoc(q) {
   d.draw('Final effective cost', PM, ly - 26, { size: 17, color: NAVY });
   d.text(`Savings are estimates (${c.yld} units per kW a day, ₹${c.tar} per unit, ${c.esc}% yearly tariff rise) and vary with usage and weather.`, { size: 17, color: MUT });
 
+  const em = emiOf(q, r, c);
+  if (em) { d.ensure(420); d.heading('EASY EMI OPTION'); d.table([{ w: 2 }, { w: 1, a: 'right' }], em.rows, { size: 21 }); d.text(EMI_NOTE, { size: 17, color: MUT }); }
   d.ensure(520);
   const top = d.y, left = CW - 300;
   d.heading('PAYMENT TERMS');
@@ -249,11 +253,11 @@ const waLink = (phone, text) => {
 
 /* A wa.me link cannot carry a file, so the PDF goes through the phone's Share
    menu. Where that is not supported, download the PDF and open the chat. */
-function shareQuoteFile(q, file) {
-  const text = quoteMessage(q);
+const shareQuoteFile = (q, file) => shareFile(file, quoteMessage(q), q.ph);
+function shareFile(file, text, phone) {
   const fallback = () => {
     saveFile(file);
-    window.open(waLink(q.ph, text), '_blank', 'noopener');
+    window.open(waLink(phone, text), '_blank', 'noopener');
     toast('PDF downloaded. Attach it in the WhatsApp chat.');
   };
   if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return fallback();
@@ -263,13 +267,13 @@ function shareQuoteFile(q, file) {
 }
 
 const quoteById = id => D.quotes.find(q => q.id === id);
-function shareQ(id) { const q = quoteById(id); if (q) shareQuoteFile(q, quoteDoc(q).file); }
-function downloadQ(id) { const q = quoteById(id); if (q) saveFile(quoteDoc(q).file); }
+function shareQ(id) { const q = quoteById(id); if (q && gate(q)) shareQuoteFile(q, quoteDoc(q).file); }
+function downloadQ(id) { const q = quoteById(id); if (q && gate(q)) saveFile(quoteDoc(q).file); }
 function viewQ(id) {
   const q = quoteById(id);
   if (!q) return;
   const { pages } = quoteDoc(q);
-  $('#pv').innerHTML = `<div class="pvbar"><button class="btn gh" onclick="closeViewer()">Close</button><button class="btn gh" onclick="downloadQ('${E(q.id)}')">Download</button><button class="btn or" onclick="shareQ('${E(q.id)}')">Share</button></div><div class="pvpages">${pages.map((p, i) => `<img src="${p}" alt="Quotation page ${i + 1}">`).join('')}</div>`;
+  $('#pv').innerHTML = `<div class="pvbar"><button class="btn gh" onclick="closeViewer()">Close</button>${cleared(q) ? `<button class="btn gh" onclick="downloadQ('${E(q.id)}')">Download</button><button class="btn or" onclick="shareQ('${E(q.id)}')">Share</button>` : `<span class="chip">${AP_TEXT[apStatus(q)]}</span>`}</div><div class="pvpages">${pages.map((p, i) => `<img src="${p}" alt="Quotation page ${i + 1}">`).join('')}</div>`;
   $('#pv').style.display = 'block';
 }
 function closeViewer() { $('#pv').style.display = 'none'; $('#pv').innerHTML = ''; }

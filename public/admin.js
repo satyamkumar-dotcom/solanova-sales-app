@@ -107,10 +107,10 @@ const groupBy = (list, key, value) => {
 /* ---------- Reports ---------- */
 /* money columns are numbers in CSV and ₹ text on screen and in PDF */
 const REPORTS = {
-  leads: { title: 'Leads', cols: ['Date', 'Name', 'Mobile', 'City', 'Type', 'Stage', 'Monthly bill', 'Follow-up', 'Added by'], money: [6], pdf: [0, 1, 2, 3, 5, 6, 8], rows: f => {
+  leads: { title: 'Leads', cols: ['Date', 'Name', 'Mobile', 'City', 'Type', 'Stage', 'Monthly bill', 'Follow-up', 'Added by', 'Referred by'], money: [6], pdf: [0, 1, 2, 3, 5, 6, 8], rows: f => {
     const r = range(f);
     return mine(D.leads, f.person).filter(l => within(dayOf(l.ts), r)).sort((a, b) => b.ts - a.ts)
-      .map(l => [dmy(dayOf(l.ts)), l.name, l.phone, l.city, l.seg === 'biz' ? 'Business' : 'Home', l.st, +l.bill || 0, dmy(l.fu), personName(l.owner)]);
+      .map(l => [dmy(dayOf(l.ts)), l.name, l.phone, l.city, l.seg === 'biz' ? 'Business' : 'Home', l.st, +l.bill || 0, dmy(l.fu), personName(l.owner), l.ref || '']);
   } },
   quotes: { title: 'Quotations', cols: ['Date', 'Quote no.', 'Customer', 'Mobile', 'kW', 'System', 'Final cost', 'Made by'], money: [6], pdf: [0, 1, 2, 4, 5, 6, 7], rows: f => {
     const r = range(f);
@@ -252,10 +252,10 @@ function dashView() {
   const waiting = PR.filter(p => !p.active);
   const overdue = D.leads.filter(l => l.fu && l.fu <= t && !['Won', 'Lost'].includes(l.st)).sort((a, b) => a.fu.localeCompare(b.fu));
   const due = dues('');
-  return `${waiting.length ? `<div class="card"><h3>${waiting.length} waiting for approval or blocked</h3><button class="btn or w" onclick="AT='team';draw()">Open Team</button></div>` : ''}
+  return `${backupBanner()}${waiting.length ? `<div class="card"><h3>${waiting.length} waiting for approval or blocked</h3><button class="btn or w" onclick="AT='team';draw()">Open Team</button></div>` : ''}
 <h3 style="margin:2px 0 8px">Today</h3>${tiles([['New leads', now.leads.length], ['Quotes made', now.quotes.length], ['Collected', inr(now.collected)], ['Follow-ups due', overdue.length]])}
 <h3 style="margin:2px 0 8px">This month</h3>${tiles([['New leads', mon.leads.length], ['Systems won', mon.won.length], ['Quoted value', inr(mon.quotedValue)], ['Collected', inr(mon.collected)]])}
-<div class="card"><h3>Leads by stage</h3>${hbars(ST.map(s => [s, D.leads.filter(l => l.st === s).length]), v => String(v))}</div>
+${svcSummary()}<div class="card"><h3>Leads by stage</h3>${hbars(ST.map(s => [s, D.leads.filter(l => l.st === s).length]), v => String(v))}</div>
 <div class="card"><h3>Team this month</h3>${teamRows({ period: 'month' }).map(p => `<div class="lr" style="cursor:default"><div><b>${E(p.name)}</b> <span class="chip">${E(ROLES[p.role] || '')}</span><div class="mut">${p.m.leads.length} leads, ${p.m.quotes.length} quotes, ${p.m.won.length} won</div></div><b>${inr(p.m.collected)}</b></div>`).join('') || '<p class="mut">No team activity yet.</p>'}</div>
 <div class="card"><h3>Follow-ups due</h3>${overdue.slice(0, 10).map(row).join('') || '<p class="mut">Nothing due.</p>'}</div>
 <div class="card"><h3>Biggest balances to collect</h3>${due.slice(0, 5).map(x => `<div class="lr" onclick="openL('${E(x.lead.id)}')"><div><b>${E(x.lead.name)}</b><div class="mut">${E(personName(x.lead.owner))}, received ${inr(x.paid)}</div></div><b>${inr(x.due)}</b></div>`).join('') || '<p class="mut">No balance pending on won leads.</p>'}</div>`;

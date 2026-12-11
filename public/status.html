@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Solar project status</title>
+<style>
+:root{--ink:#0b1140;--mut:#6b7194;--line:#e3e5f0;--navy:#040c4b;--or:#ff611a}
+*{box-sizing:border-box;margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:#f4f5fb;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}header b{font-size:16px}
+button{font:inherit;cursor:pointer}#lg{background:transparent;color:#fff;border:1px solid #fff6;border-radius:99px;padding:4px 12px}
+main{max-width:520px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:20px;margin-bottom:4px}.mut{color:var(--mut);font-size:13px}.bar{height:10px;background:var(--line);border-radius:9px;margin:12px 0 4px}.bar i{display:block;height:100%;background:var(--or);border-radius:9px}
+.st{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.st:last-child{border:0}.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-weight:700;font-size:14px}.done .dot{background:var(--or);border-color:var(--or);color:#040c4b}.next .dot{border-color:var(--or)}
+.btn{display:block;width:100%;text-align:center;background:var(--or);color:#040c4b;font-weight:600;border:0;border-radius:99px;padding:13px;text-decoration:none}
+</style></head><body>
+<header><b id="co">Solanova</b><button id="lg" onclick="tg()">हिं</button></header>
+<main id="m"><div class="card"><p class="mut">Loading…</p></div></main>
+<script src="config.js"></script>
+<script>
+const T={en:{hi:n=>`Hello ${n}`,sys:k=>`Your ${k} kW solar system`,prog:(a,b)=>`${a} of ${b} steps done`,adv:'Advance received',mat:'Material dispatched',ins:'Installation done',net:'Net metering',sub:'Subsidy released',hand:'Handover',next:'Next',ref:'Refer a friend',refh:'Know someone who wants solar? Send them our details on WhatsApp.',bad:'This link is not valid or has been stopped. Please ask your Solanova contact for a new link.',err:'Could not load. Check your internet and try again.',call:'Call us',msg:(n,p)=>`Hello, I am ${n}. I installed solar with Solanova, and you can look into it too. Contact: ${p} (Reference: ${n})`},
+hi:{hi:n=>`नमस्ते ${n}`,sys:k=>`आपका ${k} kW सोलर सिस्टम`,prog:(a,b)=>`${b} में से ${a} चरण पूरे`,adv:'एडवांस मिला',mat:'सामान भेजा गया',ins:'इंस्टॉलेशन पूरा',net:'नेट मीटरिंग',sub:'सब्सिडी जारी',hand:'हैंडओवर',next:'अगला',ref:'दोस्त को बताएं',refh:'कोई सोलर लगवाना चाहता है? उसे हमारी जानकारी व्हाट्सऐप पर भेजें।',bad:'यह लिंक सही नहीं है या बंद कर दिया गया है। कृपया सोलानोवा से नया लिंक मांगें।',err:'लोड नहीं हो सका। इंटरनेट देखकर फिर कोशिश करें।',call:'हमें कॉल करें',msg:(n,p)=>`नमस्ते, मैं ${n} हूँ। मैंने Solanova से सोलर लगवाया है, आप भी देख सकते हैं। संपर्क: ${p} (रेफरेंस: ${n})`}};
+let L=localStorage.getItem('sl')||'en',D=null,bad=0;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tg(){L=L=='en'?'hi':'en';try{localStorage.setItem('sl',L)}catch(x){}draw()}
+function draw(){const t=T[L],m=document.getElementById('m');document.getElementById('lg').textContent=L=='en'?'हिं':'EN';
+if(bad){m.innerHTML=`<div class="card"><p>${t.bad}</p></div>`;return}if(!D){m.innerHTML='<div class="card"><p class="mut">…</p></div>';return}
+document.getElementById('co').textContent=D.co||'Solanova';const K=['adv','mat','ins','net','sub','hand'],st=D.steps||{},n=K.filter(k=>st[k]).length,nx=K.find(k=>!st[k]),dm=s=>s.split('-').reverse().join('-');
+m.innerHTML=`<div class="card"><h1>${t.hi(e(D.name))}</h1><div class="mut">${t.sys(e(D.kw||'-'))}</div><div class="bar"><i style="width:${n*100/6}%"></i></div><div class="mut">${t.prog(n,6)}</div></div>
+<div class="card">${K.map((k,i)=>`<div class="st ${st[k]?'done':k==nx?'next':''}"><div class="dot">${st[k]?'✓':i+1}</div><div><b>${t[k]}</b><div class="mut">${st[k]?e(dm(st[k])):k==nx?t.next:''}</div></div></div>`).join('')}</div>
+<div class="card"><h1 style="font-size:17px">${t.ref}</h1><p class="mut" style="margin:4px 0 12px">${t.refh}</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t.msg(D.name,D.ph||''))}">WhatsApp</a>${D.ph?`<a class="btn" style="margin-top:8px;background:#fff;border:1.5px solid var(--line);color:var(--ink)" href="tel:${e(D.ph)}">${t.call}</a>`:''}</div>`}
+(async()=>{draw();const tok=new URLSearchParams(location.search).get('t')||'';history.replaceState(null,'',location.pathname);if(!tok||tok.length<20){bad=1;draw();return}
+try{const r=await fetch(window.SB_URL+'/rest/v1/rpc/public_status',{method:'POST',headers:{apikey:window.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({t:tok})});if(!r.ok)throw 0;D=await r.json();if(!D)bad=1}catch(x){document.getElementById('m').innerHTML=`<div class="card"><p>${T[L].err}</p></div>`;return}draw()})();
+</script></body></html>
