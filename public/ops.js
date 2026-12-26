@@ -17,7 +17,7 @@ function discountOf(q) {
   return { list, r, cut: Math.max(0, priceCut) + Math.max(0, r.sub - standard.sub) };
 }
 const fieldOwner = q => !q.owner || q.owner === ME.id ? !isBoss() : ['rep', 'saarthi'].includes((PR.find(p => p.id === q.owner) || {}).role);
-const needsApproval = q => !!q.snap && fieldOwner(q) && discountOf(q).cut >= 1;
+const needsApproval = () => false; /* discount approval switched off */
 const apSig = q => { const { r } = discountOf(q); return [+q.kw || 0, Math.round(r.gross), Math.round(r.net)].join('|'); };
 function apStatus(q) {
   if (!needsApproval(q)) return 'ok';
@@ -54,7 +54,7 @@ async function syncApprovals() {
   return changed;
 }
 
-const pendingApprovals = () => isBoss() ? Object.values(AP).filter(a => a.status === 'pending') : [];
+const pendingApprovals = () => [];
 
 async function decide(id, status) {
   if (!navigator.onLine) { toast('Go online to approve or reject'); return; }

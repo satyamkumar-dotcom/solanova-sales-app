@@ -42,7 +42,7 @@ Supabase's built-in email only reaches members of your own Supabase team, so sta
 3. Test with a staff email: Log out > enter the email > Forgot password. The link opens in the browser; set the password there, then log in to the app.
 
 ## Discounts, reminders, projects, receipts
-- Any discount by a Rep or Saarthi (lower price, discount, or higher subsidy than standard) needs Manager or Admin approval. Until then the PDF cannot be shared or downloaded.
+- Discount approval is switched off: every user can share and download any quotation.
 - Home shows follow-ups, payments and project steps that are due, with one-tap Call and WhatsApp. These are in-app reminders; there are no notifications while the app is closed.
 - A Won lead has a Project screen (6 steps and a payment schedule). The lead's owner, a Manager or an Admin can update it.
 - Every payment has a receipt PDF.
